@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nyquist Pace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a researcher's public training log — precise, plain, a little proud.
+   IDEA: a lab notebook page for each run: the finding first, then the traces.
+   PICTURE: the averaged stride waveform, left vs right, early vs late in the run.
+   COLOUR and TYPE: white/near-black ground, teal = left, orange = right; Barlow Condensed + Inter.
+   LAYOUT: logo bar, hero (finding + figures + stride chart), small multiples, run table, method. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#121816,#e8eeec);--muted:light-dark(#5b6763,#9aa7a3);
+  --rule:light-dark(#e3e8e6,#24302c);--panel:light-dark(#f3f6f5,#151d1a);--grid:light-dark(#e9eeec,#1f2a26);
+  --left:light-dark(#00897b,#1aa89e);--right:light-dark(#d9480f,#f0672a);--band:light-dark(#121816,#0a0f0d);--bandink:#f2f6f4;
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f2a600,#d28e05);--s3:light-dark(#6a4ce2,#9887ef);--s4:light-dark(#ee7fac,#e24d8b);--s5:light-dark(#008a17,#0aac23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}h3{font-size:21px}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink);padding:14px max(5vw,16px)}
+.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand b{font:700 28px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.top nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}.top nav a{color:#c9d3cf;text-decoration:none;font-size:15px}
+.top nav a:hover{color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);align-items:start}
+.meta{color:var(--muted);font-size:15px;margin:10px 0 18px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.figs div{background:var(--bg);padding:14px 16px}.figs b{display:block;font:600 clamp(28px,3.4vw,38px)/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs span{color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:14px;margin-top:12px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.sm{min-height:230px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:16px 16px 10px;background:var(--bg)}
+.card h3{margin-bottom:2px}.card p{color:var(--muted);font-size:14px;margin-bottom:8px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+.legend i.d{border-top-style:dashed}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}.grid2 .wide{grid-column:1/-1}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:2}
+svg text{fill:var(--muted);font:12px Inter,sans-serif}svg .lab{font-weight:600;font-size:13px}
+.alt{background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;border-bottom:1px solid var(--rule);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr[aria-current=true]{background:var(--bg)}
+tbody tr[aria-current=true] td:first-child{box-shadow:inset 3px 0 0 var(--left)}
+tr:focus-visible{outline:2px solid var(--left);outline-offset:-2px}
+.totals{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 18px;color:var(--muted)}.totals b{color:var(--ink);font:600 26px/1 "Barlow Condensed",sans-serif;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:14px}
+.cols p{color:var(--muted);font-size:15px}
+footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
+@media(max-width:900px){.hero,.grid2,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}
+  .top nav{display:none}.fig{min-height:280px}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#1d2724"/>
+      <path d="M8 31.5H33M8 31.5V8" stroke="#6f7f7a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M8.5 22.5 13 14.5 17 24 21 12.5 25.5 21.5 31.5 10.5" stroke="#1aa89e" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M8.5 27 13 22 17 27 21 19.5 25.5 25 31.5 18" stroke="#f0672a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="31.5" cy="10.5" r="2.2" fill="#1aa89e"/><circle cx="31.5" cy="18" r="2.2" fill="#f0672a"/>
+    </svg>
+    <b>Nyquist Pace</b>
+  </a>
+  <nav><a href="#latest">Latest run</a><a href="#over-the-run">Over the run</a><a href="#runs">All runs</a><a href="#method">Method</a></nav>
+</div></header>
+
+<main>
+<section class="band" id="latest"><div class="wrap hero">
+  <div>
+    <h1 id="title">Loading runs…</h1>
+    <div class="meta" id="meta"></div>
+    <div class="figs" id="figs"></div>
+    <div class="note" id="heroNote"></div>
+  </div>
+  <div>
+    <h3 id="strideTitle">Average stride</h3>
+    <div class="legend" id="strideLegend"></div>
+    <div class="fig" id="strideFig"><svg role="img" aria-label="Average stride waveform"></svg><div class="tip"></div></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="over-the-run"><div class="wrap">
+  <h2>Over the run</h2>
+  <p class="note" id="sampling" style="margin-top:0"></p>
+  <div class="grid2" id="multiples"></div>
+</div></section>
+
+<section class="band" id="runs"><div class="wrap">
+  <h2>All runs</h2>
+  <div class="totals" id="totals"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Run</th><th>Sensors</th><th class="n">Time</th><th class="n">Cadence</th><th class="n">Symmetry</th></tr></thead><tbody id="runRows"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="method"><div class="wrap">
+  <h2>How this works</h2>
+  <div class="cols">
+    <div><h3>The sensors</h3><p>Small IMU nodes (a 6-axis gyroscope and accelerometer on a coin-sized board) strap to each leg. They sample at 104 Hz and stream to my phone over Bluetooth for the whole run, with on-board memory covering any dropouts.</p></div>
+    <div><h3>The numbers</h3><p>Sensors on each thigh and calf give each segment's angle (gyro integration, corrected by gravity from a standing calibration); knee angle is thigh minus calf. Every minute I report cadence, swing range, knee range of motion, peak knee flexion and stride variability. Symmetry is (left − right) ÷ their mean, so 0% is perfectly even. Timing offset is where the left stride falls inside the right one, minus 50%.</p></div>
+    <div><h3>What's published</h3><p>Only per-minute summaries and averaged stride shapes appear here, with the date but no start times or locations. The raw sensor data stays private while it becomes a research dataset.</p></div>
+  </div>
+</div></section>
+</main>
+<footer class="band" style="padding-block:24px"><div class="wrap">Nyquist Pace · wearable gait sensing on every run · updated <span id="updated"></span></div></footer>
+
+<script id="embedded" type="application/json">null</script>
+<script>
+{
+// Where the site reads its data. Set to your public Supabase bucket, e.g.
+// "https://xxxx.supabase.co/storage/v1/object/public/site". Empty = use embedded data.
+const DATA_URL = "https://octrbloqqzokylyjvesk.supabase.co/storage/v1/object/public/site";
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const side = loc => loc?.startsWith("L-") ? "left" : loc?.startsWith("R-") ? "right" : "other";
+const sideName = loc => ({left:"Left", right:"Right"}[side(loc)] || loc);
+const segName = loc => { const p = (loc || "").replace(/^[LR]-/, ""); return p === "shank" ? "calf" : p; };
+const colorOf = loc => side(loc) === "left" ? css("--left") : side(loc) === "right" ? css("--right") : css("--muted");
+const fmt = (v, d = 0) => v == null || isNaN(v) ? "–" : Number(v).toFixed(d);
+const signed = (v, d = 1) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const dur = m => m == null ? "–" : m >= 60 ? `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, "0")} m` : `${Math.round(m)} min`;
+function fmtDate(s, long) {
+  if (!s) return "";
+  const p = s.split("-").map(Number);
+  const d = new Date(Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1));
+  return p.length < 3 ? d.toLocaleDateString(undefined, {month: "long", year: "numeric", timeZone: "UTC"})
+    : d.toLocaleDateString(undefined, {weekday: long ? "long" : undefined, month: long ? "long" : "short", day: "numeric", year: "numeric", timeZone: "UTC"});
+}
+
+let INDEX = [], CACHE = {};
+const embedded = JSON.parse($("embedded").textContent || "null");
+
+async function getIndex() {
+  if (DATA_URL) { try { const r = await fetch(DATA_URL + "/index.json", {cache: "no-cache"}); if (r.ok) return (await r.json()).runs; } catch (e) {} }
+  return embedded ? embedded.index.runs : [];
+}
+async function getRun(id) {
+  if (CACHE[id]) return CACHE[id];
+  if (embedded && embedded.runs[id]) return CACHE[id] = embedded.runs[id];
+  const r = await fetch(DATA_URL + "/runs/" + encodeURIComponent(id) + ".json");
+  return CACHE[id] = await r.json();
+}
+
+// ---------------------------------------------------------------- line chart
+function niceStep(span) { const p = 10 ** Math.floor(Math.log10(span)), f = span / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+function lineChart(fig, o) {
+  const s = fig.querySelector("svg"), tip = fig.querySelector(".tip");
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+    const narrow = W < 520;
+    const m = {l: 44, r: o.direct && !narrow ? 58 : 10, t: 10, b: o.xTitle ? 38 : 24};
+    const vals = o.series.flatMap(d => d.values).filter(v => v != null);
+    if (!vals.length) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${esc(o.empty || "No data for this run")}</text>`; return; }
+    let lo = Math.min(...vals, o.ref ?? Infinity), hi = Math.max(...vals, o.ref ?? -Infinity);
+    if (hi - lo < (o.minSpan || 1)) { const c = (hi + lo) / 2; lo = c - (o.minSpan || 1) / 2; hi = c + (o.minSpan || 1) / 2; }
+    const st = niceStep((hi - lo) / (narrow ? 3 : 4)); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
+    const xs = o.x, x0 = xs[0], x1 = xs[xs.length - 1] === x0 ? x0 + 1 : xs[xs.length - 1];
+    const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+    let g = "";
+    for (let v = lo; v <= hi + st / 2; v += st) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css("--grid")}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(+v.toFixed(6))}</text>`;
+    if (o.ref != null) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(o.ref)}" y2="${Y(o.ref)}" stroke="${css("--muted")}" stroke-dasharray="3 3"/>`;
+    const xst = niceStep((x1 - x0) / (narrow ? 3 : 6));
+    for (let v = Math.ceil(x0 / xst) * xst; v <= x1; v += xst) g += `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle">${esc(o.xfmt ? o.xfmt(v) : v)}</text>`;
+    if (o.xTitle) g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">${esc(o.xTitle)}</text>`;
+    const sparse = xs.length > 1 && (xs[1] - xs[0]) > 1;
+    const labels = [];
+    for (const d of o.series) {
+      let path = "", pen = false, last = null;
+      d.values.forEach((v, i) => { if (v == null) { pen = false; return; } path += (pen ? "L" : "M") + X(xs[i]).toFixed(1) + "," + Y(v).toFixed(1); pen = true; last = i; });
+      g += `<path d="${path}" fill="none" stroke="${d.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${d.dash ? 'stroke-dasharray="5 4" opacity=".75"' : ""}/>`;
+      if (sparse) d.values.forEach((v, i) => { if (v != null) g += `<circle cx="${X(xs[i])}" cy="${Y(v)}" r="4" fill="${d.color}" stroke="${css("--bg")}" stroke-width="2"/>`; });
+      if (o.direct && !narrow && last != null && d.label) labels.push({y: Y(d.values[last]), x: X(xs[last]), t: d.label});
+    }
+    labels.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 16) labels[i].y = labels[i - 1].y + 16;
+    for (const l of labels) g += `<text class="lab" x="${W - m.r + 8}" y="${l.y + 4}">${esc(l.t)}</text>`;
+    g += `<line class="xh" y1="${m.t}" y2="${H - m.b}" stroke="${css("--muted")}" opacity="0"/><rect class="hit" x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent"/>`;
+    s.innerHTML = g;
+    const xh = s.querySelector(".xh");
+    s.querySelector(".hit").onpointermove = e => {
+      const r = s.getBoundingClientRect(), px = e.clientX - r.left;
+      let bi = 0, bd = Infinity; xs.forEach((v, i) => { const dd = Math.abs(X(v) - px); if (dd < bd) { bd = dd; bi = i; } });
+      const rows = o.series.map(d => `<span style="color:${d.color}">●</span> ${esc(d.label || "")} ${esc(fmt(d.values[bi], o.dp ?? 1))}${esc(o.unit || "")}`).join("<br>");
+      tip.innerHTML = `<b>${esc(o.xfmt ? o.xfmt(xs[bi]) : xs[bi])}${esc(o.xUnit || "")}</b><br>${rows}`;
+      xh.setAttribute("x1", X(xs[bi])); xh.setAttribute("x2", X(xs[bi])); xh.setAttribute("opacity", ".6");
+      const tx = X(xs[bi]) + 12, tw = tip.offsetWidth;
+      tip.style.left = (tx + tw > W ? X(xs[bi]) - tw - 12 : tx) + "px"; tip.style.top = "10px"; tip.style.opacity = 1;
+    };
+    s.querySelector(".hit").onpointerleave = () => { tip.style.opacity = 0; xh.setAttribute("opacity", 0); };
+  };
+  if (fig._ro) fig._ro.disconnect();
+  fig._ro = new ResizeObserver(draw); fig._ro.observe(s); draw();
+}
+
+// ---------------------------------------------------------------- page
+function headline(run) {
+  const s = run.summary || {};
+  const kc = s.knee_change_pct || {};
+  if (kc.L != null && kc.R != null && Math.abs(kc.L - kc.R) >= 5) {
+    const [a, b] = kc.L > kc.R ? ["Left", "Right"] : ["Right", "Left"];
+    return `${a} knee range grew ${fmt(kc[a[0]])}% over the run; ${b.toLowerCase()} ${fmt(kc[b[0]])}%`;
+  }
+  const ch = s.swing_change_pct || {};
+  const locs = Object.keys(ch).filter(k => ch[k] != null && /thigh/.test(k));
+  const L = locs.find(l => side(l) === "left"), R = locs.find(l => side(l) === "right");
+  if (L && R && Math.abs(ch[L] - ch[R]) >= 5) {
+    const [a, b] = ch[L] > ch[R] ? [L, R] : [R, L];
+    return `${sideName(a)} ${segName(a)} swing grew ${fmt(ch[a])}% over the run; ${sideName(b).toLowerCase()} ${fmt(ch[b])}%`;
+  }
+  if (s.knee_asym_pct != null && Math.abs(s.knee_asym_pct) >= 3) {
+    const more = s.knee_asym_pct > 0 ? "Left" : "Right";
+    return `${more} knee moved ${fmt(Math.abs(s.knee_asym_pct), 1)}% more than the ${more === "Left" ? "right" : "left"} over ${dur(s.duration_min)}`;
+  }
+  if (s.knee_asym_pct != null && Math.abs(s.knee_asym_pct) < 3) return `Knees stayed within ${fmt(Math.abs(s.knee_asym_pct), 1)}% of each other over ${dur(s.duration_min)}`;
+  if (s.cadence_spm) return `Cadence held near ${fmt(s.cadence_spm)} steps/min for ${dur(s.duration_min)}`;
+  return run.title || "Run";
+}
+
+function renderHero(run) {
+  const s = run.summary || {};
+  $("title").textContent = headline(run);
+  $("meta").textContent = [fmtDate(run.date, true), run.title, (run.nodes || []).map(n => n.location.replace("shank", "calf")).join(" · ")].filter(Boolean).join("  ·  ");
+  const hasKnee = (run.knees || []).length > 0;
+  const symV = hasKnee ? s.knee_asym_pct : s.swing_asym_pct;
+  const pairOK = symV != null;
+  const act = s.activity === "walk" ? "walking" : "running";
+  const items = [
+    [fmt(s.cadence_spm), "steps/min, median"],
+    [dur(s.duration_min), run.sampling ? "total, sampled " + run.sampling : `total, ${s.moving_min} min ${act}`],
+    [pairOK ? signed(symV) + "%" : "–", pairOK ? (hasKnee ? "knee range symmetry (left − right)" : "thigh swing symmetry (left − right)") : "symmetry (needs a left/right pair)"],
+    [run.synced && s.timing_offset_pct != null ? signed(s.timing_offset_pct) + "%" : "–", run.synced ? "left/right step timing offset" : "timing offset (needs synced sensors)"],
+  ];
+  $("figs").innerHTML = items.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  $("heroNote").textContent = run.synced ? "" : "Recorded with the first logger: 60 s every 10 min, no shared clock between sensors.";
+
+  const series = [];
+  const kp = (run.knees || []).filter(k => k.profile && k.profile.early);
+  if (kp.length) {
+    $("strideTitle").textContent = "Average knee angle over a stride: first fifth vs last fifth of the run";
+    for (const k of kp) {
+      const loc = k.side + "-knee";
+      series.push({label: sideName(loc) + " early", color: colorOf(loc), values: k.profile.early, dash: true});
+      series.push({label: sideName(loc) + " late", color: colorOf(loc), values: k.profile.late});
+    }
+    $("strideLegend").innerHTML = series.map(d => `<span><i class="${d.dash ? "d" : ""}" style="border-color:${d.color}"></i>${esc(d.label)}</span>`).join("");
+    lineChart($("strideFig"), {x: [...Array(101).keys()], series, unit: "°", dp: 0, xUnit: "% of stride", xTitle: "% of stride (from peak calf swing); up = knee bent", empty: "No strides found"});
+    return;
+  }
+  const withProf = (run.nodes || []).filter(n => n.profile && n.profile.early);
+  const seg = withProf.length ? segName(withProf[0].location) : "";
+  const nodes = withProf.filter(n => segName(n.location) === seg);
+  $("strideTitle").textContent = nodes.length ? `Average ${seg} stride: first fifth vs last fifth of the run` : "Average stride";
+  for (const n of nodes) {
+    series.push({label: sideName(n.location) + " early", color: colorOf(n.location), values: n.profile.early, dash: true});
+    series.push({label: sideName(n.location) + " late", color: colorOf(n.location), values: n.profile.late});
+  }
+  $("strideLegend").innerHTML = series.map(d => `<span><i class="${d.dash ? "d" : ""}" style="border-color:${d.color}"></i>${esc(d.label)}</span>`).join("");
+  lineChart($("strideFig"), {x: [...Array(101).keys()], series, unit: " °/s", dp: 0, xUnit: "% of stride", xTitle: "% of stride (from peak swing velocity)", empty: "No strides found"});
+}
+
+function card(id, title, sub, wide) {
+  return `<div class="card${wide ? " wide" : ""}"><h3>${esc(title)}</h3><p>${esc(sub)}</p><div class="legend" id="${id}L"></div><div class="fig sm" id="${id}"><svg role="img" aria-label="${esc(title)}"></svg><div class="tip"></div></div></div>`;
+}
+
+function renderMultiples(run) {
+  const x = run.minutes || [];
+  const xf = v => v >= 60 ? `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}` : `${v}m`;
+  const act = (run.summary || {}).activity === "walk" ? "walking" : "running";
+  $("sampling").textContent = run.sampling ? `This run was sampled ${run.sampling}; points are those samples.` : `One point per minute of ${act}; stops are left blank.`;
+  const segs = [...new Set((run.nodes || []).map(n => segName(n.location)))];
+  const sym = run.symmetry || [];
+  const knees = run.knees || [];
+  let html = "";
+  if (sym.length) html += card("mSym", "Symmetry over time", "(Left − right) ÷ mean, %. 0 = perfectly even; within ±5% is typical for healthy running.", true);
+  html += card("mCad", "Cadence", "Steps per minute");
+  if (knees.length) {
+    html += card("mKr", "Knee range of motion", "Degrees between straightest and most bent, per stride (median per minute)");
+    html += card("mKp", "Peak knee flexion", "Most bent knee angle in swing, degrees from standing straight");
+  }
+  for (const sg of segs) html += card("mSw_" + sg, `Swing range: ${sg}`, "Degrees the segment rotates per stride");
+  for (const sg of segs) html += card("mPk_" + sg, `Peak swing speed: ${sg}`, "Peak angular velocity per stride, °/s");
+  if (!run.synced) html += card("mTo", "Left/right step timing", "Where the left stride falls inside the right one, minus 50%");
+  $("multiples").innerHTML = html;
+  const one = (id, series, extra) => {
+    $(id + "L").innerHTML = series.length > 1 ? series.map(d => `<span><i style="border-color:${d.color}"></i>${esc(d.label)}</span>`).join("") : "";
+    lineChart($(id), {x, series, xfmt: xf, direct: series.length > 1 && series.length <= 3, ...extra});
+  };
+  const symColors = {thigh_swing: "--s1", shank_swing: "--s2", knee_range: "--s3", knee_peak: "--s4", timing: "--s5"};
+  if (sym.length) one("mSym", sym.map(d => ({label: d.label, color: css(symColors[d.key] || "--ink"), values: d.values})), {unit: "%", ref: 0, minSpan: 10, direct: false});
+  one("mCad", [{label: "Cadence", color: css("--ink"), values: run.cadence_spm || []}], {unit: " spm", dp: 0, minSpan: 10});
+  if (knees.length) {
+    one("mKr", knees.map(k => ({label: sideName(k.side + "-"), color: colorOf(k.side + "-"), values: k.range_deg})), {unit: "°", minSpan: 6});
+    one("mKp", knees.map(k => ({label: sideName(k.side + "-"), color: colorOf(k.side + "-"), values: k.peak_flex_deg})), {unit: "°", minSpan: 6});
+  }
+  for (const sg of segs) {
+    const ns = run.nodes.filter(n => segName(n.location) === sg);
+    one("mSw_" + sg, ns.map(n => ({label: sideName(n.location), color: colorOf(n.location), values: n.swing_deg})), {unit: "°", minSpan: 6});
+    one("mPk_" + sg, ns.map(n => ({label: sideName(n.location), color: colorOf(n.location), values: n.peak_dps})), {unit: " °/s", dp: 0, minSpan: 40});
+  }
+  if (!run.synced) one("mTo", [{label: "Offset", color: css("--ink"), values: []}], {empty: "Needs sensors on a shared clock (new streaming firmware)"});
+}
+
+function renderTable(current) {
+  $("runRows").innerHTML = INDEX.map(r => `<tr tabindex="0" data-id="${esc(r.id)}" aria-current="${r.id === current}">
+    <td>${esc(fmtDate(r.date))}</td><td>${esc(r.title || "Run")}</td><td>${esc((r.locations || []).join(", "))}</td>
+    <td class="n">${esc(dur(r.duration_min))}</td><td class="n">${esc(fmt(r.cadence_spm))}</td>
+    <td class="n">${esc((r.knee_asym_pct ?? r.swing_asym_pct) == null ? "–" : signed(r.knee_asym_pct ?? r.swing_asym_pct) + "%")}</td></tr>`).join("") ||
+    `<tr><td colspan="6">No runs published yet.</td></tr>`;
+  const mins = INDEX.reduce((a, r) => a + (r.duration_min || 0), 0);
+  $("totals").innerHTML = `<span><b>${INDEX.length}</b>${INDEX.length === 1 ? "run" : "runs"}</span><span><b>${esc(dur(mins))}</b>logged</span>`;
+}
+
+async function show(id) {
+  const meta = INDEX.find(r => r.id === id) || INDEX[0];
+  if (!meta) { $("title").textContent = "No runs published yet"; return; }
+  const run = await getRun(meta.id);
+  renderHero(run); renderMultiples(run); renderTable(meta.id);
+}
+
+$("runRows").addEventListener("click", e => { const tr = e.target.closest("tr[data-id]"); if (tr) { location.hash = "run-" + tr.dataset.id; $("latest").scrollIntoView({behavior: "smooth"}); } });
+$("runRows").addEventListener("keydown", e => { if (e.key === "Enter") e.target.closest("tr[data-id]")?.click(); });
+const fromHash = () => location.hash.startsWith("#run-") ? location.hash.slice(5) : null;
+window.addEventListener("hashchange", () => { const id = fromHash(); if (id) show(id); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => show(fromHash()));
+new MutationObserver(() => show(fromHash())).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+
+(async () => {
+  INDEX = await getIndex();
+  $("updated").textContent = INDEX.length ? fmtDate(INDEX[0].date) : "";
+  show(fromHash());
+})();
+}
+</script>
+</body>
+</html>
