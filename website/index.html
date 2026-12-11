@@ -5,60 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nyquist Pace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a researcher's public training log — precise, plain, a little proud.
    IDEA: a lab notebook page for each run: the finding first, then the traces.
    PICTURE: the averaged stride waveform, left vs right, early vs late in the run.
-   COLOUR and TYPE: white/near-black ground, teal = left, orange = right; Barlow Condensed + Inter.
+   COLOUR and TYPE: Starburst candy — cream/pink ground, pink = left, orange = right, lemon accents; Fredoka + Nunito.
    LAYOUT: logo bar, hero (finding + figures + stride chart), small multiples, run table, method. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#121816,#e8eeec);--muted:light-dark(#5b6763,#9aa7a3);
-  --rule:light-dark(#e3e8e6,#24302c);--panel:light-dark(#f3f6f5,#151d1a);--grid:light-dark(#e9eeec,#1f2a26);
-  --left:light-dark(#00897b,#1aa89e);--right:light-dark(#d9480f,#f0672a);--band:light-dark(#121816,#0a0f0d);--bandink:#f2f6f4;
+  --bg:light-dark(#fffaf4,#1c1117);--ink:light-dark(#3d1427,#fbe9f0);--muted:light-dark(#8a5468,#c99aad);
+  --rule:light-dark(#f6d6e2,#3a2230);--panel:light-dark(#fff0f6,#26161e);--grid:light-dark(#fae3ec,#311c27);
+  --left:light-dark(#c2256a,#e04585);--right:light-dark(#e07b00,#d9851a);
+  --band:linear-gradient(100deg,#ff6aa8 0%,#ff8f6b 45%,#ffb53c 75%,#ffd94a 100%);--bandink:#3d0f24;
+  --ran:light-dark(#ffc4dc,#5a2440);--ranH:light-dark(#ffadd0,#6d2b4e);
   --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f2a600,#d28e05);--s3:light-dark(#6a4ce2,#9887ef);--s4:light-dark(#ee7fac,#e24d8b);--s5:light-dark(#008a17,#0aac23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.disp{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}h3{font-size:21px}
 p{margin:0 0 12px;max-width:68ch}a{color:inherit}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--band);color:var(--bandink);padding:14px max(5vw,16px)}
+.top{background:var(--band);color:var(--bandink);padding:14px max(5vw,16px);border-bottom:4px dotted light-dark(#fff,#1c1117)}
 .top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-.brand b{font:700 28px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
-.top nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}.top nav a{color:#c9d3cf;text-decoration:none;font-size:15px}
-.top nav a:hover{color:#fff}
+.brand b{font:700 30px/1 Fredoka,sans-serif;letter-spacing:.01em;color:#fff;text-shadow:0 2px 0 #c2256a}
+.top nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}.top nav a{color:#5a1636;text-decoration:none;font-size:15px;font-weight:700;background:#ffffff8c;padding:4px 12px;border-radius:999px}
+.top nav a:hover{background:#fff;color:#3d0f24}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);align-items:start}
 .meta{color:var(--muted);font-size:15px;margin:10px 0 18px}
-.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
-.figs div{background:var(--bg);padding:14px 16px}.figs b{display:block;font:600 clamp(28px,3.4vw,38px)/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.figs div{background:var(--bg);padding:14px 16px}.figs b{display:block;font:600 clamp(28px,3.4vw,38px)/1.1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .figs span{color:var(--muted);font-size:14px}
 .note{color:var(--muted);font-size:14px;margin-top:12px}
 .fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .fig.sm{min-height:230px}
-.card{border:1px solid var(--rule);border-radius:12px;padding:16px 16px 10px;background:var(--bg)}
+.card{border:2px solid var(--rule);border-radius:20px;box-shadow:0 4px 0 var(--rule);padding:16px 16px 10px;background:var(--bg)}
 .card h3{margin-bottom:2px}.card p{color:var(--muted);font-size:14px;margin-bottom:8px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 8px}
 .legend i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
 .legend i.d{border-top-style:dashed}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}.grid2 .wide{grid-column:1/-1}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:2}
-svg text{fill:var(--muted);font:12px Inter,sans-serif}svg .lab{font-weight:600;font-size:13px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:6px 10px;border-radius:12px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:2}
+svg text{fill:var(--muted);font:12px Nunito,sans-serif}svg .lab{font-weight:600;font-size:13px}
 .alt{background:var(--panel)}
+h2::after{content:" ✦";color:var(--right);font-size:.7em;vertical-align:.25em}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;border-bottom:1px solid var(--rule);padding:8px 10px}
 td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tbody tr{cursor:pointer}tbody tr:hover,tbody tr[aria-current=true]{background:var(--bg)}
 tbody tr[aria-current=true] td:first-child{box-shadow:inset 3px 0 0 var(--left)}
 tr:focus-visible{outline:2px solid var(--left);outline-offset:-2px}
-.totals{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 18px;color:var(--muted)}.totals b{color:var(--ink);font:600 26px/1 "Barlow Condensed",sans-serif;margin-right:6px}
+.totals{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 18px;color:var(--muted)}.totals b{color:var(--ink);font:600 26px/1 Fredoka,sans-serif;margin-right:6px}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:14px}
 .cols p{color:var(--muted);font-size:15px}
 footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
 pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
 @media(max-width:900px){.hero,.grid2,.cols{grid-template-columns:minmax(0,1fr)}}
+.intro{background:linear-gradient(180deg,var(--panel),var(--bg))}
+.eyebrow{max-width:none;font:700 13px/1.3 Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--left);margin-bottom:12px}
+.quip{font:600 clamp(18px,1.8vw,22px)/1.35 Fredoka,Nunito,sans-serif;color:var(--left);border-left:5px solid var(--right);padding:4px 0 4px 14px;margin:18px 0 26px;max-width:none}
+.lede{font-size:clamp(17px,1.6vw,20px);margin:14px 0 16px;max-width:60ch}
+.about3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.about3>div{background:var(--bg);border:2px solid var(--rule);border-radius:20px;padding:18px 20px 8px;box-shadow:0 4px 0 var(--rule)}
+.about3 h3{margin-bottom:6px}.about3 p{font-size:15px;color:var(--muted)}
+.about3>div:nth-child(1) h3{color:var(--left)}.about3>div:nth-child(2) h3{color:var(--right)}.about3>div:nth-child(3) h3{color:light-dark(#b8860b,#e8b923)}
+.month{font-size:clamp(30px,4vw,46px)}.month::after{content:none}
+@media(max-width:900px){.about3{grid-template-columns:minmax(0,1fr)}}
+.cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+.cal-head .count{color:var(--muted)}.cal-head .count b{color:var(--ink);font:600 clamp(26px,3vw,34px)/1 Fredoka,sans-serif;margin-right:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:2px solid var(--rule);border-radius:20px;overflow:hidden;background:var(--rule);gap:2px}
+.cal .dow{background:var(--panel);font-size:13px;color:var(--muted);padding:6px 8px;font-weight:600}
+.cal .wk{background:var(--panel);padding:8px;font-size:12px;color:var(--muted);line-height:1.35}
+.cal .wk b{display:block;color:var(--ink);font:600 17px/1.1 Fredoka,sans-serif}
+.day{background:var(--bg);min-height:92px;padding:6px 7px 7px;position:relative;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.3;color:inherit;text-decoration:none}
+.day .dn{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.day.out{background:light-dark(#f7f1ea,#161015);opacity:.6}
+.day .plan{display:block;border-left:4px solid var(--k,var(--rule));border-radius:2px;padding-left:6px}
+.day .plan i{font-style:normal;color:var(--muted)}
+.day .plan small{display:block;font-size:11px;color:var(--muted);line-height:1.25;margin-top:1px}
+.day .done{margin-top:auto;font-size:12px;font-weight:600;color:var(--ink)}
+a.day:hover{outline:2px solid light-dark(#d9518e,#ff9cc6);outline-offset:-2px;z-index:1}a.day:focus-visible{outline:2px solid light-dark(#d9518e,#ff9cc6);outline-offset:-2px}
+.day.today{box-shadow:inset 0 0 0 3px var(--right);background:light-dark(#fff6d6,#2e2412)}
+.day.ran{background:var(--ran)}
+.day .go{display:inline-block;margin-top:4px;font-weight:700;font-size:12px;color:#fff;background:var(--left);padding:2px 9px;border-radius:999px}
+a.day.ran:hover{background:var(--ranH)}
+.pinkdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ran);border:2px solid var(--left);vertical-align:-1px;margin-right:6px}
+.day .me{position:absolute;right:4px;bottom:2px;width:38px;height:46px}
+.me-big{width:64px;height:78px;flex:none}
+@keyframes legA{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-26deg)}}
+@keyframes legB{0%,100%{transform:rotate(-26deg)}50%{transform:rotate(28deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@media(prefers-reduced-motion:no-preference){.me .la{animation:legA .7s ease-in-out infinite}.me .lb{animation:legB .7s ease-in-out infinite}.me .body{animation:bob .35s ease-in-out infinite}}
+.me .la,.me .lb{transform-origin:20px 31px}
+.me .aa,.me .ab{transform-origin:20.5px 20px}
+.me .pony{transform-origin:17.6px 17.6px}
+@keyframes pony{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+@media(prefers-reduced-motion:no-preference){.me .pony{animation:pony .35s ease-in-out infinite}}
+@keyframes armA{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-14deg)}}
+@keyframes armB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(16deg)}}
+@media(prefers-reduced-motion:no-preference){.me .aa{animation:armB .7s ease-in-out infinite}.me .ab{animation:armA .7s ease-in-out infinite}}
+.legend.k span{display:inline-flex;align-items:center}.legend.k i{width:11px;height:11px;border-radius:50%;border:0;margin-right:6px}
+@media(max-width:700px){.cal{grid-template-columns:minmax(0,1fr)}.cal .dow{display:none}.day{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 10px}.day.out{display:none}.day .dn{width:4.5em}.day .plan{flex:1}.day .done{margin:0}.day .me{position:static;width:30px;height:36px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}
   .top nav{display:none}.fig{min-height:280px}}
 @media(prefers-reduced-motion:reduce){.tip{transition:none}}
@@ -69,18 +117,45 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
 <header class="top"><div class="wrap">
   <a class="brand" href="#">
     <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" rx="9" fill="#1d2724"/>
-      <path d="M8 31.5H33M8 31.5V8" stroke="#6f7f7a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M8.5 22.5 13 14.5 17 24 21 12.5 25.5 21.5 31.5 10.5" stroke="#1aa89e" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M8.5 27 13 22 17 27 21 19.5 25.5 25 31.5 18" stroke="#f0672a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="31.5" cy="10.5" r="2.2" fill="#1aa89e"/><circle cx="31.5" cy="18" r="2.2" fill="#f0672a"/>
+      <rect width="40" height="40" rx="12" fill="#fff"/>
+      <path d="M8 31.5H33M8 31.5V8" stroke="#f6bfd3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M8.5 22.5 13 14.5 17 24 21 12.5 25.5 21.5 31.5 10.5" stroke="#e04585" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M8.5 27 13 22 17 27 21 19.5 25.5 25 31.5 18" stroke="#f08a00" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="31.5" cy="10.5" r="2.2" fill="#e04585"/><circle cx="31.5" cy="18" r="2.2" fill="#f08a00"/>
     </svg>
     <b>Nyquist Pace</b>
   </a>
-  <nav><a href="#latest">Latest run</a><a href="#over-the-run">Over the run</a><a href="#runs">All runs</a><a href="#method">Method</a></nav>
+  <nav><a href="#about">About</a><a href="#calendar">Schedule</a><a href="#latest">Latest run</a><a href="#over-the-run">Over the run</a><a href="#runs">All runs</a><a href="#method">Method</a></nav>
 </div></header>
 
 <main>
+<section class="band intro" id="about"><div class="wrap">
+  <p class="eyebrow">Physiology research, but make it unscientific and only relevant to me</p>
+  <h1>training more ❌<br>gathering more data ✅</h1>
+  <p class="quip">“Physical therapy is expensive. Harvesting IMUs from the lab is free.”</p>
+  <div class="about3">
+    <div><h3>What's collected</h3><p>Four coin-sized motion sensors (IMUs) are strapped to the runner's thighs and calves. Each one has a 3-axis gyroscope, which measures how fast that part of the leg rotates, and a 3-axis accelerometer, which measures acceleration and the direction of gravity. Each sensor takes 104 readings a second and streams them to a phone over Bluetooth.</p></div>
+    <div><h3>What it becomes</h3><p>Those readings become leg angles, knee bend, cadence, stride timing and left/right symmetry, minute by minute. A GPS watch adds pace, heart rate and elevation, so form on hills can be compared with form on the flat. Only summaries are shown; raw data and locations stay private.</p></div>
+    <div><h3>Why</h3><p>A gait assessment usually captures a few strides on a treadmill, but fatigue and terrain change form over hours outdoors. Measuring every run shows when and where one side starts doing more of the work, so the runner can fix it before it turns into an injury instead of after. The data also feeds research on wearable gait sensing.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="calendar"><div class="wrap">
+  <h2>Guinea pig phase</h2>
+  <p class="meta" style="margin:4px 0 22px">The system is being tested on one runner through a marathon training block. Each pink day links to that run's data.</p>
+  <div class="cal-head">
+    <div style="display:flex;align-items:center;gap:14px">
+      <span id="meBig"></span>
+      <div><h2 class="month" style="margin:0" id="calMonth">Training schedule</h2>
+      <p class="meta" style="margin:6px 0 0" id="calYear"></p></div>
+    </div>
+    <div class="count" id="countdown"></div>
+  </div>
+  <div class="legend k" id="calLegend"></div>
+  <div class="cal" id="cal" role="grid" aria-label="Training calendar"></div>
+  <p class="note"><span class="pinkdot"></span>Pink days are completed runs. Tap one to open its data.</p>
+</div></section>
+
 <section class="band" id="latest"><div class="wrap hero">
   <div>
     <h1 id="title">Loading runs…</h1>
@@ -110,9 +185,9 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
 <section class="band alt" id="method"><div class="wrap">
   <h2>How this works</h2>
   <div class="cols">
-    <div><h3>The sensors</h3><p>Small IMU nodes (a 6-axis gyroscope and accelerometer on a coin-sized board) strap to each leg. They sample at 104 Hz and stream to my phone over Bluetooth for the whole run, with on-board memory covering any dropouts.</p></div>
-    <div><h3>The numbers</h3><p>Sensors on each thigh and calf give each segment's angle (gyro integration, corrected by gravity from a standing calibration); knee angle is thigh minus calf. Every minute I report cadence, swing range, knee range of motion, peak knee flexion and stride variability. Symmetry is (left − right) ÷ their mean, so 0% is perfectly even. Timing offset is where the left stride falls inside the right one, minus 50%.</p></div>
-    <div><h3>What's published</h3><p>Only per-minute summaries and averaged stride shapes appear here, with the date but no start times or locations. The raw sensor data stays private while it becomes a research dataset.</p></div>
+    <div><h3>The sensors</h3><p>Small IMU nodes (a 6-axis gyroscope and accelerometer on a coin-sized board) strap to each of the runner's legs. They sample at 104 Hz and stream to the runner's phone over Bluetooth for the whole run, with on-board memory covering any dropouts.</p></div>
+    <div><h3>The numbers</h3><p>Sensors on each thigh and calf give each segment's angle (gyro integration, corrected by gravity from a standing calibration); knee angle is thigh minus calf. Every minute, Nyquist Pace reports the runner's cadence, swing range, knee range of motion, peak knee flexion and stride variability. Symmetry is (left − right) ÷ their mean, so 0% is perfectly even. Timing offset is where the left stride falls inside the right one, minus 50%.</p></div>
+    <div><h3>What's published</h3><p>Only per-minute summaries and averaged stride shapes appear here, with the date but no start times or locations. The runner's pace, heart rate and elevation come from a Garmin watch; no GPS tracks are shown. The raw sensor data stays private while it becomes a research dataset.</p></div>
   </div>
 </div></section>
 </main>
@@ -123,7 +198,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
 {
 // Where the site reads its data. Set to your public Supabase bucket, e.g.
 // "https://xxxx.supabase.co/storage/v1/object/public/site". Empty = use embedded data.
-const DATA_URL = "https://octrbloqqzokylyjvesk.supabase.co/storage/v1/object/public/site";
+const DATA_URL = "";
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -134,6 +209,7 @@ const segName = loc => { const p = (loc || "").replace(/^[LR]-/, ""); return p =
 const colorOf = loc => side(loc) === "left" ? css("--left") : side(loc) === "right" ? css("--right") : css("--muted");
 const fmt = (v, d = 0) => v == null || isNaN(v) ? "–" : Number(v).toFixed(d);
 const signed = (v, d = 1) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const paceFmt = s => s == null ? "–" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 const dur = m => m == null ? "–" : m >= 60 ? `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, "0")} m` : `${Math.round(m)} min`;
 function fmtDate(s, long) {
   if (!s) return "";
@@ -145,6 +221,112 @@ function fmtDate(s, long) {
 
 let INDEX = [], CACHE = {};
 const embedded = JSON.parse($("embedded").textContent || "null");
+
+function parseCSV(text) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const head = rows.shift() || [];
+  return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] || "").trim()])));
+}
+async function getPlan() {
+  if (embedded && embedded.plan) return parseCSV(embedded.plan);
+  try { const r = await fetch("plan.csv", {cache: "no-cache"}); if (r.ok) return parseCSV(await r.text()); } catch (e) {}
+  return [];
+}
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const parseISO = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const KINDS = [
+  [/marathon pace|dress rehearsal/i, "--left", "Marathon pace"], [/^marathon$|test day · marathon$/i, "--left", "Race day"],
+  [/tune-up/i, "--s2", "Tune-up race"], [/vo2/i, "--s3", "VO₂max"], [/lactate|\blt\b/i, "--right", "Lactate threshold"],
+  [/medium-long/i, "--s5", "Medium-long"], [/long run/i, "--s1", "Long run"], [/general aerobic|ga \+/i, "--ink", "General aerobic"],
+  [/recovery/i, "--muted", "Recovery"], [/rest/i, "--rule", "Rest"]];
+const kindOf = w => KINDS.find(([re]) => re.test((w || "").replace(/^test day · /i, "")));
+function runner(cls) {
+  // An original cartoon runner: long red bubble braid that swings, pink sports bra and shorts, white sneakers.
+  // Knees bend the right way: each shin trails its knee; the two legs swing in antiphase.
+  const skin = "#f3c6a5", skinB = "#e2ab88", hair = "#7a3020", hairD = "#521c11", hairL = "#9d4b34";
+  const green = "#f2679f", greenD = "#d1437f", mint = "#ffffff";
+  const leg = (c, col) => `<g class="${c}"><path d="M20 31 L20.6 37 L17.4 41.6" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M15.2 43.4 Q15.2 41.2 17.6 41.3 Q20.6 41.4 21 43.2 Q21.1 44.2 20 44.2 L16.2 44.2 Q15.2 44.2 15.2 43.4 Z" fill="${mint}" stroke="#e2bccb" stroke-width=".4"/><path d="M15.4 43.6 L20.9 43.6" stroke="${green}" stroke-width=".7"/></g>`;
+  return `<svg class="me ${cls || ""}" viewBox="0 0 40 48" aria-hidden="true">
+    <g class="body">
+      <g class="pony"><ellipse cx="17.0" cy="18.9" rx="1.4" ry="1.43" fill="${hair}"/><path d="M16.23 18.41 Q17.00 17.64 17.56 18.20" stroke="${hairL}" stroke-width=".45" fill="none" stroke-linecap="round"/><ellipse cx="16.50" cy="20.05" rx=".78" ry=".4" fill="${hairD}" transform="rotate(-14 16.50 20.05)"/><ellipse cx="16.0" cy="21.2" rx="1.36" ry="1.39" fill="${hair}"/><path d="M15.25 20.72 Q16.00 19.98 16.54 20.52" stroke="${hairL}" stroke-width=".45" fill="none" stroke-linecap="round"/><ellipse cx="15.70" cy="22.40" rx=".78" ry=".4" fill="${hairD}" transform="rotate(-11 15.70 22.40)"/><ellipse cx="15.4" cy="23.6" rx="1.3" ry="1.33" fill="${hair}"/><path d="M14.69 23.15 Q15.40 22.43 15.92 22.95" stroke="${hairL}" stroke-width=".45" fill="none" stroke-linecap="round"/><ellipse cx="15.25" cy="24.80" rx=".78" ry=".4" fill="${hairD}" transform="rotate(-8 15.25 24.80)"/><ellipse cx="15.1" cy="26.0" rx="1.24" ry="1.26" fill="${hair}"/><path d="M14.42 25.57 Q15.10 24.88 15.60 25.38" stroke="${hairL}" stroke-width=".45" fill="none" stroke-linecap="round"/><ellipse cx="15.05" cy="27.15" rx=".78" ry=".4" fill="${hairD}" transform="rotate(-5 15.05 27.15)"/><ellipse cx="15.0" cy="28.3" rx="1.16" ry="1.18" fill="${hair}"/><path d="M14.36 27.89 Q15.00 27.26 15.46 27.72" stroke="${hairL}" stroke-width=".45" fill="none" stroke-linecap="round"/><ellipse cx="15.10" cy="29.40" rx=".78" ry=".4" fill="${hairD}" transform="rotate(-2 15.10 29.40)"/><ellipse cx="15.2" cy="30.5" rx="1.07" ry="1.09" fill="${hair}"/><path d="M14.61 30.13 Q15.20 29.54 15.63 29.96" stroke="${hairL}" stroke-width=".45" fill="none" stroke-linecap="round"/><ellipse cx="15.35" cy="31.50" rx=".78" ry=".4" fill="${hairD}" transform="rotate(1 15.35 31.50)"/><ellipse cx="15.5" cy="32.5" rx="0.95" ry="0.97" fill="${hair}"/><path d="M14.98 32.17 Q15.50 31.64 15.88 32.02" stroke="${hairL}" stroke-width=".45" fill="none" stroke-linecap="round"/><path d="M15.5 33.3 Q14.6 35 15.1 35.8 Q15.8 34.9 16.1 36 Q16.7 34.7 15.8 33.3 Z" fill="${hair}"/></g>
+      <g class="ab"><path d="M20.5 20 L16 24.5 L18.6 27.4" stroke="${skinB}" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      ${leg("lb", skinB)}
+      ${leg("la", skin)}
+      <path d="M17 27.2 Q20.5 26.5 24 27.2 L24.8 31.4 L21.2 31.9 L20.5 30.4 L19.8 31.9 L16.2 31.4 Z" fill="${green}"/>
+      <path d="M17 27.7 Q20.5 27 24 27.7" stroke="${greenD}" stroke-width=".9" fill="none"/>
+      <rect x="17.4" y="19.2" width="6.2" height="8.6" rx="2.8" fill="${skin}"/>
+      <path d="M17.1 21 Q17.1 18.6 20.5 18.6 Q23.9 18.6 23.9 21 L23.9 23.4 Q20.5 24.4 17.1 23.4 Z" fill="${green}"/>
+      <path d="M17.2 23.3 Q20.5 24.3 23.8 23.3" stroke="${greenD}" stroke-width=".8" fill="none"/>
+      <g class="aa"><path d="M20.5 20 L25.6 22.8 L27.6 18.8" stroke="${skin}" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g transform="translate(21.2 12.9) scale(.74) translate(-21.2 -11)">
+      <circle cx="21.2" cy="11" r="7" fill="${skin}"/>
+      <path d="M27.3 7.3 Q26.6 3.2 21.2 2.9 Q15 2.8 13.6 8.6 Q13 12.6 14.6 15.6 Q16 17.9 18 17.9 Q20.6 17.4 21.7 15 Q22.5 14 22.7 12.6 Q22.6 9.4 24.6 7.4 Q25.8 6.9 27.3 7.3 Z" fill="${hair}"/>
+      <path d="M21.4 14.6 Q19.6 16.4 17.2 16.9" stroke="${hairD}" stroke-width=".55" fill="none" stroke-linecap="round"/>
+      <ellipse cx="16.6" cy="17.4" rx="1.2" ry="1.4" fill="${hairD}" transform="rotate(-20 16.6 17.4)"/>
+      <path d="M26.2 5.4 Q22 4 17.6 5.8 Q15.2 7.4 14.8 10.8" stroke="${hairL}" stroke-width=".6" fill="none" stroke-linecap="round"/>
+      <path d="M23.4 3.9 Q19.2 4.6 16.6 8.4" stroke="${hairD}" stroke-width=".5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="22.3" cy="12.4" rx="1.1" ry="1.45" fill="${skin}"/>
+      <path d="M22.1 11.7 Q22.9 12.3 22.2 13.1" stroke="${skinB}" stroke-width=".45" fill="none" stroke-linecap="round"/>
+      <ellipse cx="25" cy="11.2" rx=".95" ry="1.2" fill="#2a2320"/>
+      <circle cx="25.3" cy="10.8" r=".3" fill="#fff"/>
+      <circle cx="24.4" cy="14" r="1.5" fill="#f08c8c" opacity=".55"/>
+      <circle cx="24" cy="13.1" r=".26" fill="${hairD}"/><circle cx="24.8" cy="13.6" r=".26" fill="${hairD}"/><circle cx="23.9" cy="14.1" r=".26" fill="${hairD}"/>
+      <path d="M25.2 15.1 Q26.3 15.9 27.2 15" stroke="#9c4a3b" stroke-width=".7" fill="none" stroke-linecap="round"/>
+      </g>
+    </g></svg>`;
+}
+
+function renderCalendar(plan) {
+  const byDate = Object.fromEntries(plan.map(p => [p.date, p]));
+  const runsByDate = {};
+  for (const r of INDEX) if (r.date && r.date.length === 10) (runsByDate[r.date] = runsByDate[r.date] || []).push(r);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const tIso = iso(today);
+  // One month at a time: the current month, Monday-first grid.
+  const m0 = new Date(today.getFullYear(), today.getMonth(), 1), m1 = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+  const first = addDays(m0, -((m0.getDay() + 6) % 7)), last = addDays(m1, 6 - ((m1.getDay() + 6) % 7));
+  let html = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<div class="dow">${d}</div>`).join("");
+  let planned = 0, ran = 0;
+  for (let d = new Date(first); d <= last; d = addDays(d, 1)) {
+    const k = iso(d), inMonth = d.getMonth() === m0.getMonth();
+    const p = inMonth ? byDate[k] : null, runs = inMonth ? (runsByDate[k] || []) : [];
+    if (p && p.miles) planned += +p.miles || 0;
+    if (runs.length) ran++;
+    const workoutType = p ? (p.type || "").replace(/^test day · /i, "") : "";
+    const kind = kindOf(workoutType || (p && p.workout));
+    const planTxt = p && p.workout
+      ? `<span class="plan" style="--k:var(${kind ? kind[1] : "--rule"})" title="${esc([workoutType, p.notes].filter(Boolean).join(" · "))}">${esc(p.workout)}${p.notes ? `<small>${esc(p.notes)}</small>` : ""}</span>` : "";
+    const doneTxt = runs.map(r => {
+      const dist = r.garmin && r.garmin.distance_mi ? fmt(r.garmin.distance_mi, 1) + " mi" : dur(r.duration_min);
+      const sym = (r.knee_asym_pct ?? r.swing_asym_pct) != null ? ` · sym ${signed(r.knee_asym_pct ?? r.swing_asym_pct)}%` : "";
+      return `<span class="done">✓ ${esc(dist)}${esc(sym)}<span class="go">View run data →</span></span>`;
+    }).join("");
+    const label = d.getDate();
+    const cls = ["day", inMonth ? "" : "out", k === tIso ? "today" : "", runs.length ? "ran" : ""].filter(Boolean).join(" ");
+    const inner = `<span class="dn">${label}${k === tIso ? " · today" : ""}</span>${planTxt}${doneTxt}${k === tIso ? runner() : ""}`;
+    html += runs.length
+      ? `<a class="${cls}" href="#run-${esc(runs[0].id)}" aria-label="${esc(d.toLocaleDateString(undefined, {month: "long", day: "numeric"}))}: open run data">${inner}</a>`
+      : `<div class="${cls}" role="gridcell">${inner}</div>`;
+  }
+  $("cal").innerHTML = html;
+  const used = new Set(plan.filter(p => p.date.slice(0, 7) === tIso.slice(0, 7)).map(p => kindOf((p.type || "").replace(/^test day · /i, "") || p.workout)).filter(Boolean).map(k => k[2]));
+  $("calLegend").innerHTML = KINDS.filter(k => used.has(k[2])).map(k => `<span><i style="background:var(${k[1]})"></i>${esc(k[2])}</span>`).join("");
+  $("calMonth").textContent = m0.toLocaleDateString(undefined, {month: "long"});
+  $("calYear").textContent = `Training schedule · ${m0.getFullYear()}`;
+  $("countdown").innerHTML = `<b>${fmt(planned)}</b>mi planned · <b>${ran}</b>${ran === 1 ? "run" : "runs"} done`;
+  $("meBig").innerHTML = runner("me-big");
+}
 
 async function getIndex() {
   if (DATA_URL) { try { const r = await fetch(DATA_URL + "/index.json", {cache: "no-cache"}); if (r.ok) return (await r.json()).runs; } catch (e) {} }
@@ -173,12 +355,12 @@ function lineChart(fig, o) {
     const xs = o.x, x0 = xs[0], x1 = xs[xs.length - 1] === x0 ? x0 + 1 : xs[xs.length - 1];
     const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
     let g = "";
-    for (let v = lo; v <= hi + st / 2; v += st) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css("--grid")}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(+v.toFixed(6))}</text>`;
+    for (let v = lo; v <= hi + st / 2; v += st) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css("--grid")}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(o.fmt ? o.fmt(v) : +v.toFixed(6))}</text>`;
     if (o.ref != null) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(o.ref)}" y2="${Y(o.ref)}" stroke="${css("--muted")}" stroke-dasharray="3 3"/>`;
     const xst = niceStep((x1 - x0) / (narrow ? 3 : 6));
     for (let v = Math.ceil(x0 / xst) * xst; v <= x1; v += xst) g += `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle">${esc(o.xfmt ? o.xfmt(v) : v)}</text>`;
     if (o.xTitle) g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">${esc(o.xTitle)}</text>`;
-    const sparse = xs.length > 1 && (xs[1] - xs[0]) > 1;
+    const sparse = o.dots || (xs.length > 1 && (xs[1] - xs[0]) > 1);
     const labels = [];
     for (const d of o.series) {
       let path = "", pen = false, last = null;
@@ -196,7 +378,7 @@ function lineChart(fig, o) {
     s.querySelector(".hit").onpointermove = e => {
       const r = s.getBoundingClientRect(), px = e.clientX - r.left;
       let bi = 0, bd = Infinity; xs.forEach((v, i) => { const dd = Math.abs(X(v) - px); if (dd < bd) { bd = dd; bi = i; } });
-      const rows = o.series.map(d => `<span style="color:${d.color}">●</span> ${esc(d.label || "")} ${esc(fmt(d.values[bi], o.dp ?? 1))}${esc(o.unit || "")}`).join("<br>");
+      const rows = o.series.map(d => `<span style="color:${d.color}">●</span> ${esc(d.label || "")} ${esc(o.fmt ? (d.values[bi] == null ? "–" : o.fmt(d.values[bi])) : fmt(d.values[bi], o.dp ?? 1))}${esc(o.unit || "")}`).join("<br>");
       tip.innerHTML = `<b>${esc(o.xfmt ? o.xfmt(xs[bi]) : xs[bi])}${esc(o.xUnit || "")}</b><br>${rows}`;
       xh.setAttribute("x1", X(xs[bi])); xh.setAttribute("x2", X(xs[bi])); xh.setAttribute("opacity", ".6");
       const tx = X(xs[bi]) + 12, tw = tip.offsetWidth;
@@ -246,6 +428,11 @@ function renderHero(run) {
     [pairOK ? signed(symV) + "%" : "–", pairOK ? (hasKnee ? "knee range symmetry (left − right)" : "thigh swing symmetry (left − right)") : "symmetry (needs a left/right pair)"],
     [run.synced && s.timing_offset_pct != null ? signed(s.timing_offset_pct) + "%" : "–", run.synced ? "left/right step timing offset" : "timing offset (needs synced sensors)"],
   ];
+  const g = s.garmin;
+  if (g) {
+    items.push([g.distance_mi != null ? `${fmt(g.distance_mi, 1)} mi` : "–", g.pace_s_per_mi ? `at ${paceFmt(g.pace_s_per_mi)} /mi median pace` : "distance"]);
+    items.push([g.hr_bpm != null ? `${fmt(g.hr_bpm)} bpm` : "–", g.elev_gain_ft != null ? `median heart rate · ${fmt(g.elev_gain_ft)} ft climbed` : "median heart rate"]);
+  }
   $("figs").innerHTML = items.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
   $("heroNote").textContent = run.synced ? "" : "Recorded with the first logger: 60 s every 10 min, no shared clock between sensors.";
 
@@ -296,6 +483,14 @@ function renderMultiples(run) {
   for (const sg of segs) html += card("mSw_" + sg, `Swing range: ${sg}`, "Degrees the segment rotates per stride");
   for (const sg of segs) html += card("mPk_" + sg, `Peak swing speed: ${sg}`, "Peak angular velocity per stride, °/s");
   if (!run.synced) html += card("mTo", "Left/right step timing", "Where the left stride falls inside the right one, minus 50%");
+  const H = (run.hills && run.hills.bins) || [];
+  if (H.length) html += card("mHc", "Cadence on hills vs flats", "Median steps per minute in each grade band (from the watch's elevation)") +
+    card("mHs", "Symmetry on hills vs flats", "(Left − right) ÷ mean, % in each grade band; 0 = even");
+  const G = run.garmin || {};
+  if (G.pace_s_per_mi) html += card("mGp", "Pace", "Minutes per mile, from the watch");
+  if (G.hr_bpm) html += card("mGh", "Heart rate", "Beats per minute, from the watch");
+  if (G.elev_m) html += card("mGe", "Elevation", "Feet, from the watch");
+  if (G.gct_balance_left_pct) html += card("mGb", "Ground-contact balance (watch)", "Share of ground-contact time on the left foot; 50% = even. Compare with the IMU symmetry above.");
   $("multiples").innerHTML = html;
   const one = (id, series, extra) => {
     $(id + "L").innerHTML = series.length > 1 ? series.map(d => `<span><i style="border-color:${d.color}"></i>${esc(d.label)}</span>`).join("") : "";
@@ -314,6 +509,21 @@ function renderMultiples(run) {
     one("mPk_" + sg, ns.map(n => ({label: sideName(n.location), color: colorOf(n.location), values: n.peak_dps})), {unit: " °/s", dp: 0, minSpan: 40});
   }
   if (!run.synced) one("mTo", [{label: "Offset", color: css("--ink"), values: []}], {empty: "Needs sensors on a shared clock (new streaming firmware)"});
+  if (H.length) {
+    const pos = {steep_down: -2, down: -1, flat: 0, up: 1, steep_up: 2};
+    const xs = H.map(b => pos[b.key]);
+    const lab = Object.fromEntries(H.map(b => [pos[b.key], b.label.replace("Steep ", "Steep ")]));
+    const hx = v => lab[v] ?? "";
+    lineChart($("mHc"), {x: xs, series: [{label: "Cadence", color: css("--ink"), values: H.map(b => b.cadence)}], xfmt: hx, unit: " spm", dp: 0, minSpan: 6, dots: true});
+    const keys = [["thigh_swing", "Thigh swing range", "--s1"], ["calf_swing", "Calf swing range", "--s2"], ["knee_range", "Knee range of motion", "--s3"], ["knee_peak", "Peak knee flexion", "--s4"], ["timing", "Step timing offset", "--s5"]];
+    const ser = keys.filter(([k]) => H.some(b => b.sym && b.sym[k] != null)).map(([k, l, c]) => ({label: l, color: css(c), values: H.map(b => b.sym ? b.sym[k] : null)}));
+    $("mHsL").innerHTML = ser.map(d => `<span><i style="border-color:${d.color}"></i>${esc(d.label)}</span>`).join("");
+    lineChart($("mHs"), {x: xs, series: ser, xfmt: hx, unit: "%", ref: 0, minSpan: 6, dots: true, empty: "Needs a left/right pair"});
+  }
+  if (G.pace_s_per_mi) one("mGp", [{label: "Pace", color: css("--s1"), values: G.pace_s_per_mi}], {fmt: paceFmt, unit: " /mi", minSpan: 30});
+  if (G.hr_bpm) one("mGh", [{label: "Heart rate", color: css("--s4"), values: G.hr_bpm}], {unit: " bpm", dp: 0, minSpan: 10});
+  if (G.elev_m) one("mGe", [{label: "Elevation", color: css("--s5"), values: G.elev_m.map(v => v == null ? null : v * 3.28084)}], {unit: " ft", dp: 0, minSpan: 20});
+  if (G.gct_balance_left_pct) one("mGb", [{label: "Left share", color: css("--s3"), values: G.gct_balance_left_pct}], {unit: "%", ref: 50, minSpan: 2});
 }
 
 function renderTable(current) {
@@ -340,9 +550,11 @@ window.addEventListener("hashchange", () => { const id = fromHash(); if (id) sho
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => show(fromHash()));
 new MutationObserver(() => show(fromHash())).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
 
+$("cal").addEventListener("click", e => { if (e.target.closest("a.day")) setTimeout(() => $("latest").scrollIntoView({behavior: "smooth"}), 50); });
 (async () => {
   INDEX = await getIndex();
   $("updated").textContent = INDEX.length ? fmtDate(INDEX[0].date) : "";
+  renderCalendar(await getPlan());
   show(fromHash());
 })();
 }

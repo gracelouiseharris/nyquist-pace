@@ -1,5 +1,5 @@
 # Processes new runs every 3 hours and publishes the website.
-# Repo secrets needed: SUPABASE_URL, SUPABASE_SERVICE_KEY
+# Repo secrets needed: SUPABASE_URL, SUPABASE_SERVICE_KEY; optional GARMIN_TOKENS
 # Settings -> Pages -> Source: GitHub Actions.
 name: publish
 on:
@@ -23,12 +23,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install numpy scipy pandas
+      - run: pip install numpy scipy pandas fitdecode garminconnect
+      - name: Download new runs from Garmin
+        if: env.GARMIN_TOKENS != ''
+        continue-on-error: true          # an unofficial login: if Garmin blocks it, the site still updates
+        env:
+          GARMIN_TOKENS: ${{ secrets.GARMIN_TOKENS }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python pipeline/garmin_sync.py sync --supabase --days 3
       - name: Process new runs into public summaries
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python pipeline/process.py --supabase --raw /tmp/raw --out /tmp/site_data
+      - name: Point the site at the public data bucket
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          base=$(echo "$SUPABASE_URL" | sed -E 's|^(https?://[^/]+).*|\1|')
+          if grep -q 'const DATA_URL = "";' website/index.html && [ -n "$base" ]; then
+            sed -i "s|const DATA_URL = \"\";|const DATA_URL = \"$base/storage/v1/object/public/site\";|" website/index.html
+          fi
+          grep -c 'storage/v1/object/public/site' website/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website

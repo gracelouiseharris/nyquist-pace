@@ -1,0 +1,130 @@
+date,week,type,workout,miles,notes
+2026-12-12,0,Test day · Recovery,4 mi,4,8:43–9:28/mi
+2026-12-13,0,Test day · Marathon Pace Long,12 mi w/ last 3 @ MP,12,MP segment 6:50–6:54/mi; rest at long-run pace
+2026-12-14,1,Rest,Rest,,
+2026-12-15,1,GA + Strides,8 mi w/ 10x100m strides,8,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2026-12-16,1,Medium-Long,11 mi,11,7:33–8:14/mi
+2026-12-17,1,Recovery,5 mi,5,8:43–9:28/mi
+2026-12-18,1,General Aerobic,9 mi,9,7:54–8:35/mi
+2026-12-19,1,Recovery,5 mi,5,8:43–9:28/mi
+2026-12-20,1,Long Run,15 mi,15,7:33–8:14/mi
+2026-12-21,2,Rest,Rest,,
+2026-12-22,2,GA + Strides,8 mi w/ 10x100m strides,8,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2026-12-23,2,Medium-Long,12 mi,12,7:33–8:14/mi
+2026-12-24,2,Recovery,5 mi,5,8:43–9:28/mi
+2026-12-25,2,General Aerobic,9 mi,9,7:54–8:35/mi
+2026-12-26,2,Recovery,5 mi,5,8:43–9:28/mi
+2026-12-27,2,Long Run,17 mi,17,7:33–8:14/mi
+2026-12-28,3,Rest,Rest,,
+2026-12-29,3,Lactate Threshold,9 mi w/ 4 mi @ LT,9,LT segment 6:25–6:33/mi; WU/CD easy
+2026-12-30,3,Medium-Long,13 mi,13,7:33–8:14/mi
+2026-12-31,3,Recovery,5 mi,5,8:43–9:28/mi
+2027-01-01,3,General Aerobic,11 mi,11,7:54–8:35/mi
+2027-01-02,3,Recovery,5 mi,5,8:43–9:28/mi
+2027-01-03,3,Long Run,15 mi,15,7:33–8:14/mi
+2027-01-04,4,Rest,Rest,,
+2027-01-05,4,GA + Strides,9 mi w/ 10x100m strides,9,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2027-01-06,4,Medium-Long,14 mi,14,7:33–8:14/mi
+2027-01-07,4,Recovery,5 mi,5,8:43–9:28/mi
+2027-01-08,4,General Aerobic,11 mi,11,7:54–8:35/mi
+2027-01-09,4,Recovery,5 mi,5,8:43–9:28/mi
+2027-01-10,4,Long Run,18 mi,18,7:33–8:14/mi
+2027-01-11,5,Rest,Rest,,
+2027-01-12,5,Lactate Threshold,9 mi w/ 4 mi @ LT,9,LT segment 6:25–6:33/mi; WU/CD easy
+2027-01-13,5,Medium-Long,14 mi,14,7:33–8:14/mi
+2027-01-14,5,Recovery,5 mi,5,8:43–9:28/mi
+2027-01-15,5,General Aerobic,12 mi,12,7:54–8:35/mi
+2027-01-16,5,Recovery,5 mi,5,8:43–9:28/mi
+2027-01-17,5,Long Run,20 mi,20,7:33–8:14/mi
+2027-01-18,6,Rest,Rest,,
+2027-01-19,6,GA + Strides,8 mi w/ 10x100m strides,8,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2027-01-20,6,Medium-Long,12 mi,12,7:33–8:14/mi
+2027-01-21,6,Recovery,5 mi,5,8:43–9:28/mi
+2027-01-22,6,General Aerobic,11 mi,11,7:54–8:35/mi
+2027-01-23,6,Recovery,5 mi,5,8:43–9:28/mi
+2027-01-24,6,Long Run,14 mi,14,7:33–8:14/mi
+2027-01-25,7,Rest,Rest,,
+2027-01-26,7,Lactate Threshold,10 mi w/ 5 mi @ LT,10,LT segment 6:25–6:33/mi; WU/CD easy
+2027-01-27,7,Medium-Long,14 mi,14,7:33–8:14/mi
+2027-01-28,7,Recovery,5 mi,5,8:43–9:28/mi
+2027-01-29,7,General Aerobic,11 mi,11,7:54–8:35/mi
+2027-01-30,7,GA + Strides,8 mi w/ 10x100m strides,8,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2027-01-31,7,Long Run,21 mi,21,7:33–8:14/mi
+2027-02-01,8,Rest,Rest,,
+2027-02-02,8,Recovery,4 mi + 6 mi (double),10,8:43–9:28/mi
+2027-02-03,8,Medium-Long,14 mi,14,7:33–8:14/mi
+2027-02-04,8,Recovery,5 mi,5,8:43–9:28/mi
+2027-02-05,8,Lactate Threshold,11 mi w/ 6 mi @ LT,11,LT segment 6:25–6:33/mi; WU/CD easy
+2027-02-06,8,Recovery,6 mi,6,8:43–9:28/mi
+2027-02-07,8,Long Run,20 mi,20,7:33–8:14/mi
+2027-02-08,9,Rest,Rest,,
+2027-02-09,9,Recovery,6 mi + 4 mi (double),10,8:43–9:28/mi
+2027-02-10,9,Medium-Long,15 mi,15,7:33–8:14/mi
+2027-02-11,9,Recovery,6 mi,6,8:43–9:28/mi
+2027-02-12,9,General Aerobic,13 mi,13,7:54–8:35/mi
+2027-02-13,9,GA + Strides,7 mi w/ 6x100m strides,7,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2027-02-14,9,Marathon Pace Long,15 mi w/ 12 mi @ MP,15,MP segment 6:50–6:54/mi; rest at long-run pace
+2027-02-15,10,Rest,Rest,,
+2027-02-16,10,General Aerobic,10 mi,10,7:54–8:35/mi
+2027-02-17,10,VO2max,9 mi w/ 6x600m @ VO2max,9,Reps 6:00–6:05/mi (see splits); jog 50–90% of rep time
+2027-02-18,10,Recovery,6 mi,6,8:43–9:28/mi
+2027-02-19,10,General Aerobic,11 mi,11,7:54–8:35/mi
+2027-02-20,10,GA + Strides,8 mi w/ 10x100m strides,8,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2027-02-21,10,Long Run,15 mi,15,7:33–8:14/mi
+2027-02-22,11,Rest,Rest,,
+2027-02-23,11,Recovery,4 mi + 6 mi (double),10,8:43–9:28/mi
+2027-02-24,11,Medium-Long,15 mi,15,7:33–8:14/mi
+2027-02-25,11,Recovery,6 mi,6,8:43–9:28/mi
+2027-02-26,11,Lactate Threshold,12 mi w/ 7 mi @ LT,12,LT segment 6:25–6:33/mi; WU/CD easy
+2027-02-27,11,Recovery,5 mi,5,8:43–9:28/mi
+2027-02-28,11,Long Run,22 mi,22,7:33–8:14/mi
+2027-03-01,12,Rest,Rest,,
+2027-03-02,12,VO2max,9 mi w/ 5x600m @ VO2max,9,Reps 6:00–6:05/mi (see splits); jog 50–90% of rep time
+2027-03-03,12,Medium-Long,14 mi,14,7:33–8:14/mi
+2027-03-04,12,Recovery + Strides,4 mi + 6 mi w/ 6x100m strides,10,"8:43–9:28/mi + strides (~mile pace, relaxed)"
+2027-03-05,12,Recovery,5 mi,5,8:43–9:28/mi
+2027-03-06,12,Tune-up Race,8–15K tune-up race (~12 mi incl. WU/CD),12,All-out race effort (see equivalents below)
+2027-03-07,12,Long Run,18 mi,18,7:33–8:14/mi
+2027-03-08,13,Rest,Rest,,
+2027-03-09,13,VO2max,11 mi w/ 6x1000m @ VO2max,11,Reps 6:00–6:05/mi (see splits); jog 50–90% of rep time
+2027-03-10,13,Medium-Long,15 mi,15,7:33–8:14/mi
+2027-03-11,13,Recovery,4 mi + 6 mi (double),10,8:43–9:28/mi
+2027-03-12,13,General Aerobic,12 mi,12,7:54–8:35/mi
+2027-03-13,13,Recovery,5 mi,5,8:43–9:28/mi
+2027-03-14,13,Marathon Pace Long,17 mi w/ 14 mi @ MP,17,MP segment 6:50–6:54/mi; rest at long-run pace
+2027-03-15,14,Rest,Rest,,
+2027-03-16,14,VO2max,9 mi w/ 5x600m @ VO2max,9,Reps 6:00–6:05/mi (see splits); jog 50–90% of rep time
+2027-03-17,14,Medium-Long,13 mi,13,7:33–8:14/mi
+2027-03-18,14,Recovery + Strides,6 mi w/ 6x100m strides,6,"8:43–9:28/mi + strides (~mile pace, relaxed)"
+2027-03-19,14,Recovery,5 mi,5,8:43–9:28/mi
+2027-03-20,14,Tune-up Race,8–15K tune-up race (~12 mi incl. WU/CD),12,All-out race effort (see equivalents below)
+2027-03-21,14,Long Run,18 mi,18,7:33–8:14/mi
+2027-03-22,15,Rest,Rest,,
+2027-03-23,15,Recovery,4 mi + 6 mi (double),10,8:43–9:28/mi
+2027-03-24,15,VO2max,11 mi w/ 6x1200m @ VO2max,11,Reps 6:00–6:05/mi (see splits); jog 50–90% of rep time
+2027-03-25,15,Medium-Long,14 mi,14,7:33–8:14/mi
+2027-03-26,15,GA + Strides,8 mi w/ 8x100m strides,8,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2027-03-27,15,Recovery,5 mi,5,8:43–9:28/mi
+2027-03-28,15,Long Run,20 mi,20,7:33–8:14/mi
+2027-03-29,16,Rest,Rest,,
+2027-03-30,16,GA + Strides,7 mi w/ 8x100m strides,7,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2027-03-31,16,Medium-Long,12 mi,12,7:33–8:14/mi
+2027-04-01,16,Recovery + Strides,6 mi w/ 6x100m strides,6,"8:43–9:28/mi + strides (~mile pace, relaxed)"
+2027-04-02,16,Recovery,5 mi,5,8:43–9:28/mi
+2027-04-03,16,Tune-up Race,8–10K tune-up race (~9 mi incl. WU/CD),9,All-out race effort (see equivalents below)
+2027-04-04,16,Long Run,17 mi,17,7:33–8:14/mi
+2027-04-05,17,Rest,Rest,,
+2027-04-06,17,GA + Strides,8 mi w/ 8x100m strides,8,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2027-04-07,17,Recovery,5 mi,5,8:43–9:28/mi
+2027-04-08,17,VO2max,8 mi w/ 3x1600m @ VO2max,8,Reps 6:00–6:05/mi (see splits); jog 50–90% of rep time
+2027-04-09,17,Recovery,5 mi,5,8:43–9:28/mi
+2027-04-10,17,GA + Strides,7 mi w/ 8x100m strides,7,"7:54–8:35/mi + strides (~mile pace, relaxed)"
+2027-04-11,17,Long Run,13 mi,13,7:33–8:14/mi
+2027-04-12,18,Rest,Rest,,
+2027-04-13,18,Recovery,4 mi (or rest),4,8:43–9:28/mi
+2027-04-14,18,Recovery,5 mi + 4 mi (double),9,8:43–9:28/mi
+2027-04-15,18,Dress Rehearsal (MP),7 mi w/ 2 mi @ MP,7,2 mi @ 6:50–6:54/mi; rest easy
+2027-04-16,18,Recovery,5 mi,5,8:43–9:28/mi
+2027-04-17,18,Recovery + Strides,5 mi w/ 6x100m strides,5,"8:43–9:28/mi + strides (~mile pace, relaxed)"
+2027-04-18,18,Recovery,4 mi shakeout,4,8:43–9:28/mi
+2027-04-19,18,Marathon,BOSTON MARATHON,26.2,Goal 6:52/mi → 3:00:00

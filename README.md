@@ -113,6 +113,43 @@ Processing (pipeline/chunks.py), per 60-second chunk:
 On a synthetic run with known angles: knee range within 0.3 deg, knee symmetry within
 0.1 points, absolute knee angle within 3-5 deg.
 
+## Training calendar (website home page)
+
+`website/plan.csv` has one row per day from the test days (Dec 12-13) to Boston (Apr 19, 2027):
+`date, week, type, workout, miles, notes`, filled from the Daily Log of Boston_2027_Training_Plan.xlsx. To change a day, edit it
+(open plan.csv in a spreadsheet, save as CSV, commit and push). The type sets the
+colour: long, medium-long, lactate threshold / LT / tempo, VO2 / intervals, recovery,
+general aerobic, rest, race. Runs appear on their date automatically with a check mark
+and link to that run's charts; the cartoon runner marks today.
+
+## Garmin watch data (pace, heart rate, elevation, running dynamics)
+
+`pipeline/garmin_sync.py` downloads the original .fit file of each new Garmin run.
+Garmin has no public API for individuals, so it uses the unofficial `garminconnect`
+library: it signs in as you and can break when Garmin changes its login. Your password
+is used once, on your Mac; after that a saved token is used and refreshed automatically.
+
+One time, on your Mac:
+```
+pip install garminconnect fitdecode
+cd pipeline
+python garmin_sync.py login            # email, password, and the code Garmin sends you
+python garmin_sync.py token | pbcopy   # then GitHub -> Settings -> Secrets -> GARMIN_TOKENS, paste
+```
+The GitHub job then fetches new runs every 3 hours into the private bucket (`raw/_garmin/`),
+matches each .fit to the IMU run it overlaps, and adds per-minute pace, heart rate,
+elevation, Garmin cadence and, if your watch records it, ground-contact balance.
+Watch data that syncs after the phone upload is attached on a later pass.
+GPS positions are never read or published. The token is a secret: it gives access to
+your Garmin account, so keep it out of the repo.
+
+If Garmin blocks the login: export the run from Garmin Connect (gear icon -> Export
+Original) and upload the .zip/.fit to `raw/_garmin/` in Supabase, or locally:
+`python process.py --raw raw --out site_data --garmin ./garmin`.
+
+The first logger run has no clock; give it its .fit and it is aligned automatically from
+cadence and stops: `python import_legacy.py ... --fit run.zip`.
+
 ## Data reduction
 
 - Raw data: ~4.8 MB per sensor-hour. Chunk summaries: ~1.7 KB per minute per sensor pair,

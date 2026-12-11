@@ -25,6 +25,69 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rlog  # noqa: E402
 import chunks  # noqa: E402
+import garmin  # noqa: E402
+
+
+# ------------------------------------------------------------------ Garmin .fit files
+def fit_start_from_name(name):
+    """Files from garmin_sync are named <startGMT>_<id>.fit; other names return None."""
+    try:
+        return dt.datetime.strptime(name[:17], "%Y-%m-%dT%H%M%S").replace(tzinfo=dt.timezone.utc).timestamp()
+    except ValueError:
+        return None
+
+
+class FitSource:
+    """Garmin .fit files from a folder and/or the private bucket, parsed only when a run
+    starts within a day of them (or when the name has no start time)."""
+
+    def __init__(self, folder=None, st=None, cache=None):
+        self.items = []                                   # (name, start or None, loader)
+        if folder and Path(folder).exists():
+            for p in sorted(Path(folder).iterdir()):
+                if p.suffix.lower() in (".fit", ".zip"):
+                    self.items.append((p.name, fit_start_from_name(p.name), lambda p=p: p.read_bytes()))
+        if st is not None:
+            try:
+                names = [f["name"] for f in st.list("raw", "_garmin/") if f["name"].lower().endswith((".fit", ".zip"))]
+            except Exception:
+                names = []
+            for n in names:
+                def load(n=n):
+                    c = Path(cache) / "_garmin" / n if cache else None
+                    if c and c.exists():
+                        return c.read_bytes()
+                    data = st.get("raw", f"_garmin/{n}")
+                    if c:
+                        c.parent.mkdir(parents=True, exist_ok=True)
+                        c.write_bytes(data)
+                    return data
+                self.items.append((n, fit_start_from_name(n), load))
+        self.parsed = {}
+
+    def match(self, t0, t1):
+        fits = []
+        for name, start, load in self.items:
+            if start is not None and not (t0 - 86400 < start < t1 + 3600):
+                continue
+            if name not in self.parsed:
+                try:
+                    self.parsed[name] = garmin.read_fit(load())
+                except Exception as e:
+                    print("could not read", name, e)
+                    self.parsed[name] = {"start": None}
+            fits.append(self.parsed[name])
+        return garmin.best_match(fits, t0, t1)
+
+
+def add_garmin(entry, detail, starts, fits, chunk_list=None):
+    if fits is None or not starts:
+        return False
+    f = fits.match(starts[0], starts[-1] + chunks.CHUNK_S)
+    if f is None:
+        return False
+    garmin.attach(detail, entry, f, starts, chunk_list)
+    return True
 
 
 def public_id(run_id):
@@ -32,7 +95,7 @@ def public_id(run_id):
     return f"{run_id[:8]}-{hashlib.sha1(run_id.encode()).hexdigest()[:4]}"
 
 
-def process_folder(run_dir: Path):
+def process_folder(run_dir: Path, fits=None):
     meta = json.loads((run_dir / "run.json").read_text())
     nodes = []
     for n in meta["nodes"]:
@@ -45,6 +108,8 @@ def process_folder(run_dir: Path):
     if not nodes:
         return None
     entry, detail, chs = chunks.process_run(public_id(meta["id"]), nodes, start=meta.get("start"))
+    if add_garmin(entry, detail, [c["t0"] for c in chs], fits, [chunks.chunk_record(c) for c in chs]):
+        print("  + Garmin data")
     # chunk summaries: everything needed later once the raw files are deleted (kept private)
     (run_dir / "chunks.json").write_text(json.dumps({"id": meta["id"], "chunk_s": chunks.CHUNK_S,
         "nodes": [{"location": n.location, "name": n.name, "fs": n.fs} for n in nodes],
@@ -137,6 +202,7 @@ def supabase_sync(cache: Path, out: Path, reprocess=False, retain_days=14):
     except Exception:
         existing = {"runs": []}
     done = {r["id"] for r in existing["runs"]}
+    fits = FitSource(st=st, cache=cache)
     results = []
     for folder in st.list("raw"):
         rid = folder["name"]
@@ -156,10 +222,28 @@ def supabase_sync(cache: Path, out: Path, reprocess=False, retain_days=14):
             if not p.exists():
                 p.write_bytes(st.get("raw", f"{rid}/{name}"))
         print("processing", rid)
-        r = process_folder(d)
+        r = process_folder(d, fits)
         if r:
             results.append(r)
             st.put("raw", f"{rid}/chunks.json", (d / "chunks.json").read_bytes(), "application/json")
+    # runs published earlier whose watch data has arrived since
+    published = {r["id"]: r for r in existing["runs"]}
+    for folder in st.list("raw"):
+        rid = folder["name"]
+        pid = public_id(rid)
+        if folder.get("id") is not None or pid not in published or published[pid].get("garmin"):
+            continue
+        if any(e["id"] == pid for e, _ in results):
+            continue
+        try:
+            ch = json.loads(st.get("raw", f"{rid}/chunks.json"))
+            detail = json.loads(st.get("site", f"runs/{pid}.json"))
+        except Exception:
+            continue
+        entry = published[pid]
+        if add_garmin(entry, detail, [c["t0"] for c in ch["chunks"]], fits, ch["chunks"]):
+            print("added Garmin data to", rid)
+            results.append((entry, detail))
     runs = write_outputs(results, out, existing)
     for entry, _ in results:
         p = out / "runs" / f"{entry['id']}.json"
@@ -175,6 +259,7 @@ def main():
     ap.add_argument("--raw", type=Path, default=Path("raw"))
     ap.add_argument("--out", type=Path, default=Path("site_data"))
     ap.add_argument("--supabase", action="store_true")
+    ap.add_argument("--garmin", type=Path, help="folder of Garmin .fit/.zip files (local mode)")
     ap.add_argument("--reprocess", action="store_true")
     ap.add_argument("--retain-days", type=int, default=14,
                     help="delete raw files of processed runs older than this (runs marked keepRaw are kept); -1 = never")
@@ -190,11 +275,12 @@ def main():
         supabase_sync(a.raw, a.out, a.reprocess, a.retain_days)
         return
     existing = json.loads((a.out / "index.json").read_text()) if (a.out / "index.json").exists() else None
+    fits = FitSource(folder=a.garmin) if a.garmin else None
     results = []
     for d in sorted(a.raw.iterdir()):
         if (d / "run.json").exists():
             print("processing", d.name)
-            r = process_folder(d)
+            r = process_folder(d, fits)
             if r:
                 results.append(r)
     runs = write_outputs(results, a.out, existing)

@@ -226,15 +226,20 @@ def process_chunk(segs, t0, t1, synced=True):
         side_out = {"strides": len(st), "cadence": round(float(cad), 1),
                     "stride_cv": round(float(100 * T.std() / T.mean()), 2),
                     "activity": "run" if cad >= RUN_MIN_SPM else ("walk" if cad >= WALK_MIN_SPM else None)}
+        # per-stride table (kept in the private summaries, e.g. for hills vs flats):
+        # [start time, stride s, thigh swing, calf swing, knee range, knee peak flexion]
+        rows = [[round(float(ref.t[p]), 3), round(float(Tq), 4), None, None, None, None] for p, q, Tq in st]
         # per-segment stride metrics, on each segment's own samples between the ref events
         for seg in (thigh, shank):
             if seg is None:
                 continue
+            col = 2 if seg is thigh else 3
             roms, pks, imps, prof = [], [], [], []
-            for p, q, _ in st:
+            for i, (p, q, _) in enumerate(st):
                 a, b = np.searchsorted(seg.t, [ref.t[p], ref.t[q]])
                 if b - a < 10:
                     continue
+                rows[i][col] = round(float(np.ptp(seg.theta[a:b])), 1)
                 roms.append(float(np.ptp(seg.theta[a:b])))
                 pks.append(float(np.max(seg.w8[a:b])))
                 imps.append(float(np.max(seg.amag[a:b])))
@@ -245,18 +250,21 @@ def process_chunk(segs, t0, t1, synced=True):
         # knee angle = thigh - shank, on the thigh's time base
         if thigh is not None and shank is not None and synced:
             ranges, peaks, mins, kprof = [], [], [], []
-            for p, q, _ in st:
+            for i, (p, q, _) in enumerate(st):
                 a, b = np.searchsorted(thigh.t, [ref.t[p], ref.t[q]])
                 if b - a < 10:
                     continue
                 tt = thigh.t[a:b + 1]
                 knee = thigh.theta[a:b + 1] - np.interp(tt, shank.t, shank.theta)
+                rows[i][4] = round(float(np.ptp(knee)), 1)
+                rows[i][5] = round(float(np.max(knee)), 1)
                 ranges.append(float(np.ptp(knee)))
                 peaks.append(float(np.max(knee)))
                 mins.append(float(np.min(knee)))
                 kprof.append(np.interp(np.linspace(0, len(knee) - 1, 101), np.arange(len(knee)), knee))
             side_out["knee"] = {"range_deg": _med(ranges), "peak_flex_deg": _med(peaks), "min_flex_deg": _med(mins),
                                 "profile": np.mean(kprof, axis=0) if kprof else None}
+        side_out["stride_rows"] = rows
         out["sides"][side] = side_out
     # symmetry
     if "L" in out["sides"] and "R" in out["sides"]:
